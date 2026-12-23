@@ -151,10 +151,10 @@ h3.sub{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clam
 .env-flap .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .env-flap .face.inner{transform:rotateX(180deg)}
 .sprig{position:absolute;z-index:5;left:50%;top:69%;width:44%;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .4s}
-.seal{position:absolute;left:50%;top:69%;transform:translate(-50%,-50%);z-index:6;width:86px;height:86px;border:none;background:none;cursor:pointer;padding:0;
+.seal{position:absolute;left:50%;top:69%;transform:translate(-50%,-50%);z-index:6;width:98px;height:98px;border:none;background:none;cursor:pointer;padding:0;
   transition:transform .45s ease,opacity .45s ease;filter:drop-shadow(0 5px 8px rgba(40,45,30,.45))}
 .seal svg{width:100%;height:100%}
-.seal-ring{position:absolute;left:50%;top:69%;width:86px;height:86px;transform:translate(-50%,-50%);border-radius:50%;z-index:5;pointer-events:none;
+.seal-ring{position:absolute;left:50%;top:69%;width:98px;height:98px;transform:translate(-50%,-50%);border-radius:50%;z-index:5;pointer-events:none;
   animation:ring 2.4s ease-out infinite}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(125,139,112,.45)}100%{box-shadow:0 0 0 22px rgba(125,139,112,0)}}
 .tap{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--sage-d);display:flex;align-items:center;gap:10px;animation:breathe 2.4s ease-in-out infinite;transition:opacity .4s}
@@ -166,6 +166,17 @@ h3.sub{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clam
 #opening.open .letter{transform:translateY(-58%)}
 #opening.open .envelope{transform:translateY(20%) scale(1.05)}
 #opening.open .op-head{opacity:0}
+
+/* flowers: blossoms open on the sprig, petals drift down behind the envelope */
+.petals{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.petals svg{position:absolute;top:-40px;overflow:visible;opacity:0;animation:fall linear infinite}
+.petals svg use{animation:sway 4.5s ease-in-out infinite alternate}
+@keyframes fall{0%{transform:translate3d(0,0,0);opacity:0}8%{opacity:.85}85%{opacity:.75}100%{transform:translate3d(var(--dx),calc(100vh + 80px),0);opacity:0}}
+@keyframes sway{from{transform:translateX(-14px) rotate(-50deg)}to{transform:translateX(14px) rotate(70deg)}}
+.bloom{transform:scale(0);animation:bloom 1.3s cubic-bezier(.34,1.4,.64,1) .5s forwards}
+.bloom.b2{animation-delay:.8s}.bloom.b3{animation-delay:1.1s}.bloom.b4{animation-delay:1.4s}
+@keyframes bloom{from{transform:scale(0) rotate(-70deg)}to{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.petals{display:none}.bloom{animation:none;transform:none}}
 
 /* ================= MUSIC BUTTON ================= */
 #musicBtn{position:fixed;right:16px;bottom:16px;z-index:50;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold-l);
@@ -321,6 +332,8 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
 
 <!-- ================= OPENING LETTER ================= -->
 <div id="opening">
+  <!-- drifting petals and blossoms -->
+  <div class="petals" id="petals" aria-hidden="true"></div>
   <!-- botanical gold corners -->
   <svg class="corner tl" viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
     <path d="M8 142 C 10 80, 40 30, 142 8"/>
@@ -416,7 +429,10 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
         <ellipse cx="14" cy="56" rx="7" ry="4.5" transform="rotate(10 14 56)"/>
         <ellipse cx="166" cy="16" rx="7" ry="4.5" transform="rotate(-50 166 16)"/>
       </g>
-      <circle cx="44" cy="44" r="2.4" fill="#b8955a"/><circle cx="134" cy="30" r="2.4" fill="#b8955a"/>
+      <g transform="translate(43 43) scale(.95)"><use class="bloom" href="#blossom"/></g>
+      <g transform="translate(137 30) scale(.95)"><use class="bloom b2" href="#blossom"/></g>
+      <g transform="translate(20 50) scale(.6)"><use class="bloom b3" href="#blossom"/></g>
+      <g transform="translate(161 25) scale(.6)"><use class="bloom b4" href="#blossom"/></g>
     </svg>
 
     <div class="seal-ring"></div>
@@ -433,8 +449,18 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
         <path d="M50 3 C60 2 66 8 74 9 C84 11 90 18 92 28 C95 36 99 42 97 52 C96 62 99 68 93 76 C88 84 82 90 72 93 C64 96 58 99 49 97 C40 98 32 96 25 91 C16 87 9 80 6 70 C3 62 1 56 3 47 C4 38 2 30 8 22 C13 14 22 9 31 6 C38 3 44 4 50 3 Z" fill="url(#wax)"/>
         <circle cx="50" cy="50" r="33" fill="url(#waxIn)"/>
         <circle cx="50" cy="50" r="33" fill="none" stroke="#3f4a37" stroke-opacity=".5" stroke-width="1.2"/>
-        <circle cx="50" cy="50" r="29" fill="none" stroke="#e9dcc3" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="1.5 2.5"/>
-        <text x="50" y="59" text-anchor="middle" font-family="Great Vibes, cursive" font-size="27" fill="#efe3c6" stroke="#3f4a37" stroke-opacity=".35" stroke-width=".5">A&amp;A</text>
+        <!-- handwritten "Aa" monogram in a broken circle -->
+        <g id="monogram">
+          <g fill="none" stroke="#f5ebd2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M63.5 27.2 A26.5 26.5 0 0 1 76.4 48.6 M75.6 57.2 A26.5 26.5 0 0 1 31.6 69.1 M27.4 63.9 A26.5 26.5 0 0 1 25.4 60 M23.6 52.6 A26.5 26.5 0 0 1 55.4 24" stroke-width=".9" stroke-opacity=".8"/>
+            <path d="M12 61.6 C28 60 52 56 71 51.6" stroke-width="1.5"/>
+            <path d="M72.4 50.8 C66 50.4 58.8 55.6 58.4 59.8 C58.2 63 62.2 62.4 65.6 59.4 C69 56.4 71.4 53.4 72.8 51.2 C70.8 54.8 69.8 58 72.6 57.8 C75.4 57.6 78 55.8 81.4 55.4" stroke-width="2.3"/>
+          </g>
+          <g fill="#f5ebd2">
+            <path d="M58.4 19.4 C50 36 36.4 60 22.6 78 Q22 80 24 79.2 C38.4 61.4 52.4 38 62 21.6 Z"/>
+            <path d="M58.2 20 Q59.4 17 61.8 18.4 Q63 19.4 62.4 22 C58.8 37 55.8 51 54 64.2 Q53 67.4 50.7 66.6 Q48.9 65.6 49.3 63.2 C52.4 49 55.8 34 58.2 20 Z"/>
+          </g>
+        </g>
         <ellipse cx="34" cy="24" rx="12" ry="5" fill="#fff" fill-opacity=".14" transform="rotate(-25 34 24)"/>
       </svg>
     </button>
@@ -443,9 +469,11 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
   <div class="tap">Tap to open the letter</div>
 </div>
 
-<!-- shared corner paths -->
+<!-- shared corner paths and flowers -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <g id="blossom"><g fill="#f3ddd2" stroke="#d3a794" stroke-width=".6"><path d="M0 -1.5 C-5 -5 -4.5 -11 0 -12 C4.5 -11 5 -5 0 -1.5Z" transform="rotate(0)"/><path d="M0 -1.5 C-5 -5 -4.5 -11 0 -12 C4.5 -11 5 -5 0 -1.5Z" transform="rotate(72)"/><path d="M0 -1.5 C-5 -5 -4.5 -11 0 -12 C4.5 -11 5 -5 0 -1.5Z" transform="rotate(144)"/><path d="M0 -1.5 C-5 -5 -4.5 -11 0 -12 C4.5 -11 5 -5 0 -1.5Z" transform="rotate(216)"/><path d="M0 -1.5 C-5 -5 -4.5 -11 0 -12 C4.5 -11 5 -5 0 -1.5Z" transform="rotate(288)"/></g><circle r="2.3" fill="#b8955a"/></g>
+    <path id="petal" d="M0 -10 C7 -7 8 3 0 10 C-8 3 -7 -7 0 -10Z" fill="#e6c2b2"/>
     <g id="cornerPaths">
       <path d="M8 142 C 10 80, 40 30, 142 8"/>
       <path d="M30 98 c -14 -6 -20 -16 -18 -28 c 12 4 18 14 18 28z"/>
@@ -653,6 +681,12 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
     const timer = setInterval(lift, 6000);
     addEventListener('scroll', () => { if (!atTop()){ clearInterval(timer); stopLift(); } }, {passive:true});
   }
+
+  /* drifting petals: [left %, size px, seconds to fall, start offset, sideways drift px, shape] */
+  $('#petals').innerHTML = [
+    [6,15,13,-2,40,'petal'], [20,20,16,-9,-30,'blossom'], [33,12,12,-6,35,'petal'], [47,14,15,-12,-40,'petal'], [60,17,17,-4,30,'blossom'],
+    [72,13,13,-10,-35,'petal'], [84,16,14,-1,-45,'petal'], [93,19,18,-13,-30,'blossom']
+  ].map(([x,s,d,o,dx,k]) => `<svg viewBox="-12 -12 24 24" width="${s}" height="${s}" style="left:${x}%;--dx:${dx}px;animation-duration:${d}s;animation-delay:${o}s"><use href="#${k}"/></svg>`).join('');
 
   /* opening */
   const opening = $('#opening');
