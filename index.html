@@ -210,14 +210,22 @@ h3.sub{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clam
 #hero .names .amp{font-family:var(--script);color:var(--gold-l);font-size:.85em;padding:0 .12em;font-weight:400}
 #hero .invite{font-size:clamp(19px,4.8vw,27px);font-style:italic;color:#f4eddc;padding:0}
 .reel{position:relative;width:100%;overflow:hidden}
-.track{--w:min(88vw,520px);display:flex;gap:6px;width:max-content;height:100%;animation:reel var(--dur,40s) linear infinite}
+.track{display:flex;width:max-content;height:100%;animation:reel var(--dur,40s) linear infinite}
 @keyframes reel{to{transform:translateX(-50%)}}
-/* neighbouring photos overlap and each edge fades out, so they cross-dissolve into one continuous strip */
-.track figure{flex:none;width:var(--w);height:100%;overflow:hidden;background:var(--gold-l)}
+.track figure{flex:none;height:100%;overflow:hidden;background:var(--gold-l)}
 .track img{width:100%;height:100%;object-fit:cover}
 .scroll-hint{position:absolute;z-index:2;bottom:18px;left:0;right:0;text-align:center;color:#fffaf0;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .scroll-hint span{display:block;margin:8px auto 0;width:2px;height:34px;background:#fffaf0;animation:drop 2s ease-in-out infinite;transform-origin:top}
 @keyframes drop{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* phones: whole photos, overlapping by 16% and joined by a watercolor-shaped mask (made in the script below) */
+@media (max-width:767.98px){
+  .track{--w:75vh;--lap:calc(var(--w)*.16);animation-duration:calc(var(--dur,40s)*1.5)}
+  @supports (height:1svh){.track{--w:75svh}}
+  .track figure{width:var(--w);margin-left:calc(var(--lap)*-1);
+    -webkit-mask:var(--wash) left/var(--lap) 100% no-repeat,linear-gradient(#000,#000) right/calc(100% - var(--lap) + .5px) 100% no-repeat;
+    mask:var(--wash) left/var(--lap) 100% no-repeat,linear-gradient(#000,#000) right/calc(100% - var(--lap) + .5px) 100% no-repeat}
+}
 
 /* ===== Tablet / foldable (unfolded) / desktop: separate title, then framed carousel below ===== */
 @media (min-width:768px){
@@ -664,8 +672,54 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
   let set = [...C.photos];
   while (set.length < 6) set = set.concat(C.photos);
   const all = set.concat(set);
+
+  /* Watercolor joins. For each photo: how much clear scenery there is beside the people, as
+     [height %, clear width %] points down the left and right edges. The blend stays inside
+     that scenery, so nobody is faded. If you swap a photo, delete its line here. */
+  const LAP = 16;
+  const clear = {
+    'photo1.jpeg': {l:[[0,20],[50,20],[58,11],[66,7],[71,3],[77,3],[81,12],[86,20]], r:[[0,20],[66,16],[70,11],[75,6],[78,2.5],[83,2.5],[86,8],[90,20]]},
+    'photo2.jpeg': {l:[[0,21]], r:[[0,20],[60,15],[75,13],[82,10],[90,10],[95,14]]},
+    'photo3.jpeg': {l:[[0,15]], r:[[0,30]]},
+    'photo4.jpeg': {l:[[0,30]], r:[[0,20],[36,17],[45,9],[72,8],[85,10]]},
+    'photo5.jpeg': {l:[[0,30]], r:[[0,18]]},
+    'photo6.jpeg': {l:[[0,20],[28,16],[36,10],[42,5],[47,2],[71,2],[76,10],[82,20]], r:[[0,25]]},
+    'photo7.jpeg': {l:[[0,20],[27,16],[33,6],[40,3],[46,1],[78,1],[83,6],[90,8]], r:[[0,20],[26,16],[30,4],[40,4],[46,6],[52,3.5],[80,3.5],[88,7],[100,9]]},
+    'photo8.jpeg': {l:[[0,17]], r:[[0,28]]}
+  };
+  const clearAt = (src, side, y) => {
+    const p = (clear[src.split('/').pop()] || {l:[[0,8]], r:[[0,8]]})[side];
+    const k = p.findIndex(q => q[0] > y);
+    if (k < 0) return p[p.length-1][1];
+    if (!k) return p[0][1];
+    const [y0,a] = p[k-1], [y1,b] = p[k];
+    return a + (b - a) * (y - y0) / (y1 - y0);
+  };
+  /* soft random blotches */
+  const rnd = (x, y, s) => { const n = Math.sin(x*127.1 + y*311.7 + s*74.7) * 43758.5453; return n - Math.floor(n); };
+  const blot = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), e = t => t*t*(3-2*t), u = e(x-i), v = e(y-j);
+    return (rnd(i,j,s)*(1-u) + rnd(i+1,j,s)*u)*(1-v) + (rnd(i,j+1,s)*(1-u) + rnd(i+1,j+1,s)*u)*v; };
+  const washes = {};
+  function wash(prev, next){
+    const key = prev + '|' + next;
+    if (washes[key]) return washes[key];
+    const W = 96, H = 640, cv = document.createElement('canvas'), seed = Object.keys(washes).length + 1;
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), im = g.createImageData(W, H);
+    for (let y = 0; y < H; y++){
+      const from = Math.max(0, LAP - clearAt(prev, 'r', y/H*100)), to = Math.max(from + .8, Math.min(LAP, clearAt(next, 'l', y/H*100)));
+      for (let x = 0; x < W; x++){
+        const t = Math.min(1, Math.max(0, ((x + .5)/W*LAP - from) / (to - from)));
+        const n = blot(x/30, y/30, seed)*.55 + blot(x/12, y/12, seed+9)*.3 + blot(x/4, y/4, seed+20)*.15 - .5;
+        const s = Math.min(1, Math.max(0, (t + n*5*t*(1-t) - .18) / .64));
+        im.data[(y*W + x)*4 + 3] = 255*s*s*(3-2*s);
+      }
+    }
+    g.putImageData(im, 0, 0);
+    return washes[key] = cv.toDataURL();
+  }
   track.innerHTML = all.map((src, i) =>
-    `<figure><img src="${esc(src)}" alt="${esc(C.groom)} and ${esc(C.bride)}" ${i < 3 ? '' : 'loading="lazy"'}></figure>`).join('');
+    `<figure style="--wash:url(${wash(all[(i + all.length - 1) % all.length], src)})"><img src="${esc(src)}" alt="${esc(C.groom)} and ${esc(C.bride)}" ${i < 3 ? '' : 'loading="lazy"'}></figure>`).join('');
   track.style.setProperty('--dur', (set.length * 4.5) + 's');
 
   /* countdown */
