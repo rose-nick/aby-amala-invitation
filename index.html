@@ -181,6 +181,11 @@ h3.sub{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clam
 .petals svg use{animation:sway 4.5s ease-in-out infinite alternate}
 @keyframes fall{0%{transform:translate3d(0,0,0);opacity:0}8%{opacity:.85}85%{opacity:.75}100%{transform:translate3d(var(--dx),calc(100vh + 80px),0);opacity:0}}
 @keyframes sway{from{transform:translateX(-14px) rotate(-50deg)}to{transform:translateX(14px) rotate(70deg)}}
+/* below the photos: this layer follows the screen but can never rise over the photo page */
+.after{position:relative;z-index:0}
+.after-petals{position:absolute;inset:0;z-index:1;pointer-events:none}
+.after-petals .petals{position:sticky;inset:auto;top:0;height:100vh}
+.after > section > *,.after > footer > *{position:relative;z-index:2}
 @media (prefers-reduced-motion:reduce){.petals{display:none}}
 
 /* ================= MUSIC BUTTON ================= */
@@ -313,7 +318,7 @@ footer{background:var(--sage-d);color:#efe9da;text-align:center;padding:60px 22p
 footer .nm{font-family:var(--serif);font-weight:500;font-size:44px;line-height:1}
 footer .nm em{font-family:var(--script);font-style:normal;color:var(--gold-l);padding:0 .1em}
 footer p{font-style:italic;opacity:.85;margin-top:12px}
-footer .mono{display:block;width:112px;height:auto;margin:0 auto 18px}
+footer .mono{display:block;width:138px;height:auto;margin:0 auto 18px}
 footer .label{color:#d9d0b8;display:block;margin-top:18px}
 
 @media (max-width:640px){
@@ -510,6 +515,10 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
   </div>
   <div class="scroll-hint">Scroll<span></span></div>
 </section>
+
+<!-- everything below the photos; petals drift here only, behind the text and cards -->
+<div class="after">
+<div class="after-petals" aria-hidden="true"><div class="petals" id="petals2"></div></div>
 <section id="verse">
   <p class="reveal" data-t="verse"></p>
   <span class="label reveal" data-t="verseRef"></span>
@@ -570,11 +579,25 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
 </section>
 
 <footer>
-  <svg class="mono" viewBox="10 15 74 67" aria-hidden="true"><use href="#monogram"/></svg>
+  <!-- interlocking "AA" monogram -->
+  <svg class="mono" viewBox="38 114 158 124" aria-hidden="true">
+    <g fill="none" stroke="#f5ebd2" stroke-linecap="round" stroke-width="1.3">
+      <path d="M100 136 L72.5 229"/>
+      <path d="M132 124 L114.300 176"/>
+      <path d="M155 231.6 C177 231.6 191 217 191 199 C191 181 175 169.500 156 169.500 C127 169.500 105 198 73 198 C57 198 47 190 46.300 179"/>
+    </g>
+    <g fill="#f5ebd2">
+      <path d="M95.500 133.500 L103.500 133.500 L119 186 C125 208 135 230.800 156 231 L156 232.300 C130 232.300 117.500 211 111.500 188 Z"/>
+      <path d="M127 121.500 L135.200 121.500 L164 214 Q166 219 175 220.300 L146 220.300 Q155 219 154.600 213.500 Z"/>
+      <path d="M58 233 Q69 231.500 71.600 226.500 L73.600 226.500 Q74 231.500 85 233 Z"/>
+      <path d="M43.800 172.500 L49.600 175.500 Q48.800 181 46.500 183.500 Q43.600 179 43.800 172.500 Z"/>
+    </g>
+  </svg>
   <div class="nm"><span data-t="groom"></span><em>&amp;</em><span data-t="bride"></span></div>
   <p>Your presence is the greatest gift. We can't wait to celebrate with you.</p>
   <span class="label" id="footDate"></span>
 </footer>
+</div>
 
 <script>
 (function(){
@@ -691,10 +714,11 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
   }
 
   /* drifting petals: [left %, size px, seconds to fall, start offset, sideways drift px, shape] */
-  $('#petals').innerHTML = [
+  const petalHTML = [
     [6,15,13,-2,40,'petal'], [20,20,16,-9,-30,'blossom'], [33,12,12,-6,35,'petal'], [47,14,15,-12,-40,'petal'], [60,17,17,-4,30,'blossom'],
     [72,13,13,-10,-35,'petal'], [84,16,14,-1,-45,'petal'], [93,19,18,-13,-30,'blossom']
   ].map(([x,s,d,o,dx,k]) => `<svg viewBox="-12 -12 24 24" width="${s}" height="${s}" style="left:${x}%;--dx:${dx}px;animation-duration:${d}s;animation-delay:${o}s"><use href="#${k}"/></svg>`).join('');
+  $('#petals').innerHTML = $('#petals2').innerHTML = petalHTML;
 
   /* opening */
   const opening = $('#opening');
