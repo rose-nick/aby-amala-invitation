@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#7d8b70">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 
 <script>
 /* =====================================================================
@@ -194,14 +194,9 @@ h3.sub{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clam
 /* neighbouring photos overlap and each edge fades out, so they cross-dissolve into one continuous strip */
 .track figure{flex:none;width:var(--w);height:100%;overflow:hidden;background:var(--gold-l)}
 .track img{width:100%;height:100%;object-fit:cover}
-/* "Scroll down" pill: stays at the bottom of the screen until the guest scrolls */
-.scroll-hint{position:fixed;z-index:40;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:13px 20px 13px 24px;
-  border:1px solid var(--gold-l);border-radius:999px;background:rgba(255,253,248,.95);color:var(--sage-d);cursor:pointer;
-  font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;box-shadow:0 8px 24px rgba(30,40,25,.35);
-  opacity:0;visibility:hidden;transform:translate(-50%,24px) scale(.85);transition:opacity .35s,transform .5s cubic-bezier(.34,1.56,.64,1),visibility .35s}
-.scroll-hint.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.scroll-hint svg{width:16px;height:16px;animation:hop 1.3s ease-in-out infinite}
-@keyframes hop{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+.scroll-hint{position:absolute;z-index:2;bottom:18px;left:0;right:0;text-align:center;color:#fffaf0;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.scroll-hint span{display:block;margin:8px auto 0;width:2px;height:34px;background:#fffaf0;animation:drop 2s ease-in-out infinite;transform-origin:top}
+@keyframes drop{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
 
 /* ===== Tablet / foldable (unfolded) / desktop: separate title, then framed carousel below ===== */
 @media (min-width:768px){
@@ -211,6 +206,7 @@ h3.sub{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clam
   #hero .cross{color:var(--gold);margin-bottom:6px}
   #hero .head{order:1}
   #hero .reel{order:2}
+  #hero .scroll-hint{order:3}
   #hero .head .label{color:var(--sage);font-size:11px;letter-spacing:.32em}
   #hero .names{font-size:clamp(58px,10vw,104px);color:var(--sage-d);margin:14px 0 10px}
   #hero .names .amp{color:var(--gold)}
@@ -221,6 +217,8 @@ h3.sub{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clam
   .track figure{width:min(74vw,360px);height:auto;aspect-ratio:3/4;border-radius:16px;
     box-shadow:0 22px 40px -22px rgba(60,50,30,.55);transition:transform .5s ease}
   .track figure:hover{transform:scale(1.03)}
+  .scroll-hint{position:static;margin-top:22px;color:var(--sage-d);text-shadow:none}
+  .scroll-hint span{background:var(--sage-d)}
 }
 
 /* ================= VERSE ================= */
@@ -476,9 +474,8 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
     <div class="names reveal"><span data-t="groom"></span><span class="amp">&amp;</span><span data-t="bride"></span></div>
     <div class="invite reveal">invite you to our wedding</div>
   </div>
+  <div class="scroll-hint">Scroll<span></span></div>
 </section>
-<button class="scroll-hint" id="scrollHint" type="button">Scroll down<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-
 <section id="verse">
   <p class="reveal" data-t="verse"></p>
   <span class="label reveal" data-t="verseRef"></span>
@@ -638,13 +635,12 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
   const setPlaying = p => mBtn.classList.toggle('playing', p);
   mBtn.onclick = () => { if (audio.paused){ audio.play().then(() => setPlaying(true)).catch(()=>{}); } else { audio.pause(); setPlaying(false); } };
 
-  /* scroll nudge: show the pill, and lift the page a little so the next section peeks in.
+  /* scroll nudge: lift the page a little so the next section peeks in.
      Repeats every few seconds until the guest scrolls. */
-  const hint = $('#scrollHint'), lifted = [$('#hero'), $('#verse')];
+  const lifted = [$('#hero'), $('#verse')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let lifts = [], nudging = false;
+  let lifts = [];
   const atTop = () => scrollY < 30;
-  const showHint = () => hint.classList.toggle('show', nudging && atTop());
   const stopLift = () => { lifts.forEach(a => a.cancel()); lifts = []; };
   function lift(){
     if (calm || !atTop() || document.hidden) return;
@@ -653,13 +649,10 @@ footer .label{color:#d9d0b8;display:block;margin-top:18px}
       {duration:1500, easing:'ease-in-out'}));
   }
   function startNudge(){
-    nudging = true;
-    setTimeout(showHint, 700);
     setTimeout(lift, 1600);
     const timer = setInterval(lift, 6000);
-    addEventListener('scroll', () => { showHint(); if (!atTop()){ clearInterval(timer); stopLift(); } }, {passive:true});
+    addEventListener('scroll', () => { if (!atTop()){ clearInterval(timer); stopLift(); } }, {passive:true});
   }
-  hint.addEventListener('click', () => { stopLift(); $('#verse').scrollIntoView({behavior: calm ? 'auto' : 'smooth'}); });
 
   /* opening */
   const opening = $('#opening');
