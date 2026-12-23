@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#7d8b70">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,700&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 
 <script>
 /* =====================================================================
@@ -30,7 +30,7 @@ const CONFIG = {
   calendarPlace: "XII Apostles Syro-Malabar Church, Chemmalamattom, Kottayam",
 
   blessing: "By the Grace of God",
-  verse: "“Therefore what God has joined together, let no one separate.”",
+  verse: "“So they are no longer two, but one flesh. Therefore what God has joined together, let no one separate.”",
   verseRef: "Matthew 19:6",
 
   // First page (above the envelope)
@@ -38,7 +38,7 @@ const CONFIG = {
   openingMain: "You are invited",
 
   // Under "Together with their families"
-  familyLine: "Cordially invite your esteemed presence with family on the auspicious occasion of the wedding of",
+  familyLine: "Cordially invite your esteemed presence with family on the auspicious occasion of the wedding",
 
   // Photos for the carousel (put files in the images folder)
   photos: ["images/photo1.jpeg", "images/photo2.jpeg", "images/photo3.jpeg", "images/photo4.jpeg", "images/photo5.jpeg","images/photo6.jpeg","images/photo7.jpeg","images/photo8.jpeg"],
@@ -245,7 +245,7 @@ h3.sub{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clam
 /* ================= COUNTDOWN ================= */
 #countdown .day{font-family:var(--sans);font-size:clamp(16px,4vw,22px);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
 #countdown .date{font-size:clamp(34px,8vw,52px);font-weight:500;letter-spacing:.06em;margin:2px 0}
-#countdown .time{font-size:clamp(20px,5vw,26px);font-style:italic;color:var(--muted)}
+#countdown .time{font-size:clamp(21px,5.2vw,27px);font-style:italic;font-weight:700;color:var(--ink)}
 .timer{display:flex;justify-content:center;gap:clamp(8px,3vw,22px);margin-top:32px;flex-wrap:wrap}
 .unit{width:clamp(70px,20vw,110px);padding:18px 6px 14px;background:var(--paper);border:1px solid var(--gold-l);border-radius:10px;box-shadow:0 10px 30px -18px rgba(60,50,30,.35)}
 .unit b{display:block;font-size:clamp(32px,8vw,46px);font-weight:500;color:var(--sage-d);line-height:1}
@@ -260,7 +260,8 @@ h3.sub{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clam
 .fam-line{font-size:clamp(18px,4.6vw,21px);line-height:1.5;color:var(--muted);max-width:500px;margin:10px auto 0;text-wrap:balance}
 .families{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:stretch;margin-top:30px}
 .fam{background:var(--paper);border:1px solid var(--gold-l);border-radius:160px 160px 12px 12px;padding:52px 20px 34px;box-shadow:0 20px 40px -28px rgba(60,50,30,.4)}
-.fam .who{font-family:var(--script);font-size:clamp(40px,6.5vw,52px);color:var(--sage-d);line-height:1.1}
+/* Allura: its capital A reads clearly as a capital */
+.fam .who{font-family:'Allura',var(--script);font-size:clamp(40px,6.5vw,52px);color:var(--sage-d);line-height:1.1}
 .fam .rel{font-style:italic;color:var(--muted);margin-top:10px}
 .fam .parents{font-size:21px;font-weight:600;margin:4px 0 12px;line-height:1.35}
 .fam .house{font-family:var(--sans);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--sage)}
